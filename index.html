@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Do Nothing: you vs a rock</title>
+<meta name="description" content="A game where you do nothing. Move and you lose. The rock has never lost.">
+<meta name="theme-color" content="#F6C734">
+<link rel="canonical" href="https://shdbweb.github.io/norb/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shdbweb.github.io/norb/">
+<meta property="og:title" content="Do Nothing: you vs a rock">
+<meta property="og:description" content="Move and you lose. The rock has never lost.">
+<meta property="og:image" content="https://shdbweb.github.io/norb/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Norb, a grey rock with tired eyes, next to the words: you vs a rock. move and you lose.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@norbisarock">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="rock.webp" as="image">
+<link rel="preload" href="inter-black.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Norb;font-weight:900;src:url(inter-black.woff2) format("woff2");font-display:block}
+@font-face{font-family:Norb;font-weight:700;src:url(inter-bold.woff2) format("woff2");font-display:swap}
+:root{--y:#F6C734;--ink:#141414;--mint:#82DDA6;--coral:#F4705F;--sky:#79C3F2;--bg:var(--y);--shade:rgba(92,68,0,.42)}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font:700 17px/1.4 Norb,system-ui,sans-serif;color:var(--ink);background:var(--bg);transition:background-color .25s;
+ overflow:hidden;-webkit-tap-highlight-color:transparent}
+body.lost{--bg:var(--mint);--shade:rgba(10,80,45,.35);overflow:auto}
+body.play{user-select:none;-webkit-user-select:none;touch-action:none}
+body.play.mouse,body.play.mouse *{cursor:none!important}
+h1,.big,.btn,.clock{font-weight:900;letter-spacing:-.035em}
+.stage{min-height:100%;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;
+ padding:max(18px,env(safe-area-inset-top)) 18px max(22px,env(safe-area-inset-bottom));gap:12px;text-align:center}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.top a{margin-left:auto;color:inherit;text-underline-offset:3px;padding:10px 0}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,26px);width:100%}
+h1{font-size:clamp(54px,min(13vw,16vh),148px);line-height:.92}
+.sub{font-size:clamp(18px,2.4vw,24px);max-width:24em;text-wrap:balance}
+.clock{font-size:clamp(76px,min(20vw,24vh),220px);line-height:.95;font-feature-settings:"tnum"}
+.say{min-height:2.8em;display:flex;align-items:center;font-size:clamp(18px,2.4vw,24px);max-width:22em;text-wrap:balance}
+.rock{position:relative;width:min(78vw,46vh,480px)}
+.rock svg{display:block;width:100%;position:relative}
+.rock:before{content:"";position:absolute;left:-4%;right:-10%;bottom:-3%;height:22%;border-radius:50%;
+ background:radial-gradient(closest-side,var(--shade),transparent)}
+.foot{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.btn{font-family:inherit;font-size:22px;line-height:1;color:var(--ink);background:#fff;border:4px solid var(--ink);border-radius:18px;
+ padding:18px 26px;cursor:pointer;text-decoration:none;display:inline-block;transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(2px)}
+.btn.dark{background:var(--ink);color:#fff}
+:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
+.end{display:flex;flex-direction:column;align-items:center;gap:20px;width:100%;margin:auto}
+.end h2{font-weight:900;letter-spacing:-.03em;font-size:clamp(30px,5vw,48px);line-height:1.02;max-width:16em;text-wrap:balance}
+.end canvas{width:min(100%,680px,92vh);height:auto;border-radius:22px;display:block}
+.end a:not(.btn){color:inherit;text-underline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+/* things that want you to move */
+.trap{position:fixed;z-index:5;background:#fff;border:4px solid var(--ink);border-radius:18px;text-align:left}
+#msg{top:max(16px,env(safe-area-inset-top));right:16px;width:min(330px,calc(100vw - 32px));padding:14px 16px;display:flex;gap:12px;align-items:center;animation:drop .35s cubic-bezier(.2,.9,.3,1.2)}
+#msg i{flex:none;width:44px;height:44px;border-radius:50%;background:var(--coral);display:grid;place-items:center;font-style:normal;font-weight:900}
+#msg b{display:block;font-weight:900}
+#cookie{left:16px;right:16px;bottom:16px;margin:auto;max-width:620px;padding:18px;animation:rise .4s ease-out}
+#cookie .row{justify-content:flex-start;margin-top:12px}
+#cookie .btn,#win{font-size:17px;padding:12px 16px;border-radius:12px}
+#win{left:50%;top:50%;transform:translate(-50%,-50%);font:900 clamp(26px,5vw,44px)/1 Norb;letter-spacing:-.03em;background:var(--coral);padding:24px 30px;border-radius:22px;animation:throb .7s infinite alternate}
+#batt{left:50%;top:38%;transform:translate(-50%,-50%);padding:22px 26px;width:min(300px,calc(100vw - 48px));text-align:center}
+#batt b{display:block;font-size:22px;font-weight:900}
+#fly{position:fixed;left:0;top:0;z-index:6;width:26px;pointer-events:none}
+#cur{position:fixed;left:0;top:0;z-index:9;width:22px;pointer-events:none}
+@keyframes drop{from{transform:translateY(-130%)}}
+@keyframes rise{from{transform:translateY(130%)}}
+@keyframes throb{to{transform:translate(-50%,-50%) scale(1.07)}}
+@media (max-height:520px){h1{font-size:15vh}.clock{font-size:22vh}.rock{width:40vh}.say{min-height:1.5em}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <div class="top"><span id="best"></span><a href="https://x.com/norbisarock" target="_blank" rel="noopener">@norbisarock</a></div>
+
+  <div class="mid" id="mid">
+    <div id="intro">
+      <h1>do nothing.</h1>
+      <p class="sub" id="dare" style="margin-top:14px">you vs a rock. move and you lose.</p>
+    </div>
+    <div id="game" hidden>
+      <div class="clock" id="clock">3</div>
+      <p class="say" id="say" style="justify-content:center;margin:auto"></p>
+    </div>
+    <div class="rock" id="rock">
+      <svg viewBox="0 0 514 404" role="img" aria-label="Norb, a rock with tired eyes">
+        <defs>
+          <clipPath id="cl"><path id="pl" d="M170 114C181.2 113.6 193.1 116.1 202.5 121C211.9 125.9 220.8 133.9 226.2 143.5C231.7 153.1 235.2 166.4 235 178.5C234.8 190.6 232.1 204.8 225 216C217.9 227.2 204.2 241 192.5 246C180.8 251 165 248.5 155 246C145 243.5 140 238.5 132.5 231C125 223.5 114.7 210.6 110 201C105.3 191.4 104.3 182.2 104.5 173.5C104.7 164.8 106.2 156.8 111.2 148.5C116.3 140.2 125.2 129.2 135 123.5C144.8 117.8 158.8 114.4 170 114Z"/></clipPath>
+          <clipPath id="cr"><path id="pr" d="M335 123C344.2 122.4 355.8 123.8 365 128.5C374.2 133.2 384.2 142.7 390 151C395.8 159.3 400 167.2 400 178.5C400 189.8 396.2 208.5 390 218.5C383.8 228.5 372.3 233.4 362.5 238.5C352.7 243.6 340.4 248.2 331.2 249C322.1 249.8 315.2 248.6 307.5 243.5C299.8 238.4 290.3 228.9 285 218.5C279.7 208.1 275.7 192.2 275.5 181C275.3 169.8 278 159.1 283.8 151C289.5 142.9 301.5 136.9 310 132.2C318.5 127.6 325.8 123.6 335 123Z"/></clipPath>
+        </defs>
+        <image href="rock.webp" width="514" height="404"/>
+        <g clip-path="url(#cl)"><rect x="100" y="110" width="140" height="142" fill="#F6F1E6"/><circle class="pu" cx="173" cy="194" r="25.5" fill="#1d1e21"/>
+          <g class="lid"><path d="M100 10H240V174.5C215 175 185 169 155 170.500S115 169 100 170Z" fill="#8B8986"/><path d="M100 170C115 169 125 172 155 171S215 175.500 240 174.500" fill="none" stroke="#242527" stroke-width="7"/></g></g>
+        <g clip-path="url(#cr)"><rect x="270" y="118" width="135" height="136" fill="#F1ECE1"/><circle class="pu" cx="336" cy="198" r="25.500" fill="#1d1e21"/>
+          <g class="lid"><path d="M270 10H405V174C380 173 365 177 345 177S290 179 270 180Z" fill="#83817C"/><path d="M270 180C290 178 325 177 345 177S380 173 405 175" fill="none" stroke="#242527" stroke-width="7"/></g></g>
+        <g fill="none" stroke="#242527" stroke-width="7"><use href="#pl"/><use href="#pr"/></g>
+      </svg>
+    </div>
+    <section class="end" id="end" hidden aria-live="polite">
+      <h2 id="verdict"></h2>
+      <canvas id="card" width="1200" height="675" role="img"></canvas>
+      <div class="row">
+        <a class="btn dark" id="post" target="_blank" rel="noopener">post on X</a>
+        <button class="btn" id="save">save card</button>
+        <button class="btn" id="again">try again</button>
+      </div>
+      <p>norb is still going. <a href="pebble.html">become an official pebble</a></p>
+    </section>
+  </div>
+
+  <div class="foot" id="foot"><button class="btn" id="go">start doing nothing</button></div>
+</main>
+
+<div class="trap" id="msg" hidden><i>m</i><span><b>mom</b>are you busy right now?</span></div>
+<div class="trap" id="cookie" hidden>we value your nothing. can we use cookies to improve it?<div class="row"><span class="btn dark">accept all</span><span class="btn">reject</span></div></div>
+<div class="trap" id="win" hidden>click here to win</div>
+<div class="trap" id="batt" hidden><b>1% battery</b>plug in your device to continue doing nothing.</div>
+<svg id="fly" hidden viewBox="0 0 26 22"><g fill="#fff" fill-opacity=".8" stroke="#141414" stroke-width="1.500"><ellipse cx="8" cy="7" rx="7" ry="4.500" transform="rotate(28 8 7)"/><ellipse cx="18" cy="7" rx="7" ry="4.500" transform="rotate(-28 18 7)"/></g><ellipse cx="13" cy="13" rx="5" ry="7" fill="#141414"/></svg>
+<svg id="cur" hidden viewBox="0 0 22 32"><path d="M2 2v23l5.500-5 4 9.500 4.500-2-4-9H20z" fill="#141414" stroke="#fff" stroke-width="2"/></svg>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id), body=document.body, now=()=>performance.now();
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fmt=s=>s<60?s.toFixed(1)+'s':Math.floor(s/60)+'m '+String(Math.floor(s%60)).padStart(2,'0')+'s';
+const show=(id,v)=>{$(id).toggleAttribute('hidden',!v)};
+let state='idle',t0=0,score=0,origin=null,mouse=null,isMouse=false,raf=0,timers=[],pull=null,lock=null,active='',look=null;
+let best=0;try{best=+localStorage.getItem('norb-best')||0}catch(e){}
+const q=parseFloat(new URLSearchParams(location.search).get('s'));
+const dare=q>0&&q<86400?q:0;
+if(dare)$('dare').textContent='someone did nothing for '+fmt(dare)+'. can you do less?';
+const paintBest=()=>{$('best').textContent=best?'your best: '+fmt(best):''};paintBest();
+
+/* norb's eyes */
+const pus=[...document.querySelectorAll('.pu')],lids=[...document.querySelectorAll('.lid')];
+let ex=0,ey=0;
+function eyes(){
+  let tx=0,ty=0;
+  if(look){const r=$('rock').getBoundingClientRect(),dx=look[0]-(r.left+r.width/2),dy=look[1]-(r.top+r.height*.48),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/260);tx=dx/d*26*k;ty=dy/d*16*k}
+  ex+=(tx-ex)*.05;ey+=(ty-ey)*.05;
+  pus.forEach(p=>p.setAttribute('transform',`translate(${ex.toFixed(2)} ${ey.toFixed(2)})`));
+}
+function blink(){const a=now();(function f(){const p=(now()-a)/520,y=p>=1?0:Math.sin(p*Math.PI)*82;lids.forEach(l=>l.setAttribute('transform',`translate(0 ${y})`));if(p<1)requestAnimationFrame(f)})()}
+if(!calm)(function loop(){setTimeout(()=>{blink();loop()},5000+Math.random()*6000)})();
+
+/* temptations */
+const say=t=>{$('say').textContent=t};
+const at=(s,f)=>timers.push(setTimeout(f,s*1000));
+const pop=(id,why,s)=>{active=why;show(id,true);const r=$(id).getBoundingClientRect();look=[r.left+r.width/2,r.top+r.height/2];at(s,()=>{show(id,false);look=null;if(active===why)active=''})};
+function fly(){
+  if(calm)return say('imagine a fly.');
+  active='a fly';show('fly',true);const a=now(),W=innerWidth,H=innerHeight;
+  pull=()=>{const p=(now()-a)/9000;if(p>=1){show('fly',false);look=null;pull=null;if(active==='a fly')active='';return}
+    const x=-40+(W+80)*p+Math.sin(p*31)*W*.07,y=H*.45+Math.sin(p*17)*H*.24+Math.cos(p*43)*18;
+    $('fly').style.transform=`translate(${x}px,${y}px) rotate(${Math.sin(p*60)*25}deg)`;look=[x,y]};
+}
+function drift(){
+  if(!isMouse||!mouse||calm)return pop('batt','a battery warning',8);
+  active='your own cursor';const a=now(),[x,y]=mouse,sx=x>innerWidth/2?-1:1;
+  pull=()=>{const p=Math.min(1,(now()-a)/7000),e=p<.5?2*p*p:1-2*(1-p)*(1-p);const cx=x+sx*innerWidth*.28*e,cy=y-innerHeight*.12*Math.sin(p*3);put(cx,cy);look=[cx,cy];
+    if(now()-a>9000){put(x,y);look=null;pull=null;if(active==='your own cursor')active=''}};
+}
+const put=(x,y)=>{$('cur').style.transform=`translate(${x-2}px,${y-2}px)`};
+const pool=[()=>pop('msg','a message from mom',7),fly,()=>pop('cookie','a cookie banner',9),drift,()=>pop('win','a big button',7),()=>pop('batt','a battery warning',8)];
+function script(){
+  at(3,()=>say('good. keep not doing that.'));
+  at(8,()=>say('your nose itches.'));
+  at(13,()=>{say('');pool[0]()});
+  at(21,()=>{say('ignore it.');fly()});
+  at(31,()=>say('norb has not noticed any of this.'));
+  at(35,()=>{say('');pool[2]()});
+  at(46,()=>{say('');drift()});
+  at(57,()=>say('almost a minute. stay humble.'));
+  at(61,()=>say('one minute. celebrating counts as moving.'));
+  at(70,()=>{say('');pool[4]()});
+  at(80,()=>say('norb moved. (he didn\'t.)'));
+  at(90,()=>say('you could be doing something. norb couldn\'t.'));
+  at(120,()=>say('two minutes. you are becoming furniture.'));
+  at(180,()=>say('three minutes. people are worried.'));
+  at(300,()=>say('five minutes. norb respects you. he won\'t say it.'));
+  const more=()=>{pool[Math.random()*pool.length|0]();at(18+Math.random()*16,more)};at(104,more);
+}
+
+/* game */
+async function start(){
+  if(state==='count'||state==='play')return;
+  state='count';clear();body.className='play';show('intro',false);show('foot',false);show('end',false);show('rock',true);show('game',true);show('best',false);
+  scrollTo(0,0);try{lock=await navigator.wakeLock.request('screen')}catch(e){lock=null}
+  say(isMouse?'let go of the mouse.':'hands off the screen.');
+  let n=3;$('clock').textContent=n;
+  const tick=()=>{if(state!=='count')return;if(--n){$('clock').textContent=n;at(1,tick)}else{state='play';t0=now();origin=mouse&&[...mouse];say('go. (don\'t.)');
+    if(isMouse&&mouse){body.classList.add('mouse');put(...mouse);show('cur',true)}script();frame()}};
+  at(1,tick);
+}
+function frame(){if(state!=='play')return;$('clock').textContent=fmt((now()-t0)/1000);if(pull)pull();eyes();raf=requestAnimationFrame(frame)}
+function clear(){timers.forEach(clearTimeout);timers=[];pull=null;active='';look=null;['msg','cookie','win','batt','fly','cur'].forEach(i=>show(i,false))}
+const ranks=[[3,'espresso'],[10,'human'],[20,'sleepy human'],[35,'houseplant'],[60,'couch'],[120,'pebble'],[300,'gravel'],[900,'boulder'],[1e9,'basically norb']];
+function lose(why){
+  if(state!=='play')return;
+  score=Math.max(0,(now()-t0)/1000);state='lost';cancelAnimationFrame(raf);const cause=active||why;clear();
+  try{lock&&lock.release()}catch(e){}
+  const rec=score>best;if(rec){best=score;try{localStorage.setItem('norb-best',best)}catch(e){}}paintBest();
+  const rank=ranks.find(r=>score<r[0])[1];
+  body.className='lost';show('game',false);show('rock',false);show('best',true);show('end',true);
+  $('verdict').textContent=dare?(score>dare?'you did less than they did. well done.':'they did nothing better than you.')
+    :score<3?'that was barely nothing.':rec&&score>3?'your best nothing yet.':'you did something. norb didn\'t.';
+  card(score,rank,cause);
+  const link='https://shdbweb.github.io/norb/?s='+score.toFixed(1);
+  $('post').href='https://x.com/intent/tweet?text='+encodeURIComponent(`i did nothing for ${fmt(score)}.\nkilled by: ${cause}.\n@norbisarock is still going.\n\ndo less than me:`)+'&url='+encodeURIComponent(link);
+  $('again').disabled=$('save').disabled=true;setTimeout(()=>{$('again').disabled=$('save').disabled=false},500);
+}
+const pic=new Image();pic.src='rock.webp';
+async function card(s,rank,cause){
+  const c=$('card'),x=c.getContext('2d'),I='#141414';
+  c.setAttribute('aria-label',`score card: did nothing for ${fmt(s)}, rank ${rank}, killed by ${cause}`);
+  try{await Promise.all([document.fonts.load('900 40px Norb'),document.fonts.load('700 40px Norb'),pic.decode()])}catch(e){}
+  const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r)};
+  const T=(t,a,b,z,w=900,f=I,m)=>{do{x.font=`${w} ${z}px Norb,system-ui`;z-=2}while(m&&x.measureText(t).width>m&&z>14);x.fillStyle=f;x.fillText(t,a,b)};
+  x.letterSpacing='-1.500px';x.textBaseline='alphabetic';
+  x.fillStyle='#F6C734';x.fillRect(0,0,1200,675);
+  x.fillStyle='#fff';rr(34,34,1132,607,48);x.fill();x.lineWidth=12;x.strokeStyle=I;rr(46,46,1108,583,40);x.stroke();
+  x.save();rr(52,52,1096,571,34);x.clip();x.fillStyle='#82DDA6';x.fillRect(52,52,1096,104);x.fillStyle=I;x.fillRect(52,156,1096,10);x.restore();
+  T('i did nothing for',88,126,58);
+  T(fmt(s),84,372,190,900,I,600);
+  T('rank',90,462,34,700,'#6d6d6d');T(rank,270,464,46,900,I,410);
+  T('killed by',90,526,34,700,'#6d6d6d');T(cause,270,528,46,900,I,410);
+  T('norb',90,590,34,700,'#6d6d6d');T('still going',270,592,46);
+  x.drawImage(pic,690,222,418,418*404/514);
+  x.textAlign='right';T('@norbisarock',1108,594,34);x.textAlign='left';
+}
+$('save').onclick=()=>$('card').toBlob(async b=>{
+  const f=new File([b],'norb-did-nothing.png',{type:'image/png'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)});
+
+const on=(t,f)=>addEventListener(t,f,{passive:false});
+on('pointermove',e=>{isMouse=e.pointerType==='mouse';if(isMouse)mouse=[e.clientX,e.clientY];
+  if(state==='play'){if(!isMouse)return lose('a finger');if(!origin){origin=[...mouse];return}if(Math.hypot(mouse[0]-origin[0],mouse[1]-origin[1])>5)lose('moving the mouse')}
+  else if(state==='idle')look=mouse});
+on('pointerdown',e=>{isMouse=e.pointerType==='mouse';if(isMouse)mouse=[e.clientX,e.clientY];if(state==='play'){e.preventDefault();lose(isMouse?'a click':'a finger')}});
+on('click',e=>{if(state==='play'||state==='count')e.preventDefault()});
+on('keydown',e=>{if(state==='play'){e.preventDefault();lose('a keyboard')}});
+on('wheel',()=>{if(state==='play')lose('scrolling')});
+on('touchmove',e=>{if(state==='play'||state==='count')e.preventDefault()});
+on('contextmenu',e=>{if(state==='play'||state==='count')e.preventDefault()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='play'){active='';lose('leaving')}else if(state==='count')home()}});
+function home(){clear();state='idle';body.className='';show('game',false);show('end',false);show('rock',true);show('intro',true);show('foot',true);show('best',true)}
+$('go').onclick=start;$('again').onclick=start;
+(function idle(){if(state==='idle')eyes();requestAnimationFrame(idle)})();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Official Pebble card</title>
+<meta name="description" content="Put your name on it. No duties. No benefits. It is official.">
+<meta name="theme-color" content="#F6C734">
+<link rel="canonical" href="https://shdbweb.github.io/norb/pebble.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shdbweb.github.io/norb/pebble.html">
+<meta property="og:title" content="Official Pebble card">
+<meta property="og:description" content="No duties. No benefits. It is official.">
+<meta property="og:image" content="https://shdbweb.github.io/norb/og-pebble.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An official pebble card with Norb the rock.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@norbisarock">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="rock.webp" as="image">
+<link rel="preload" href="inter-black.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Norb;font-weight:900;src:url(inter-black.woff2) format("woff2");font-display:block}
+@font-face{font-family:Norb;font-weight:700;src:url(inter-bold.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;min-height:100dvh;background:#82DDA6;color:#141414;font:700 18px/1.4 Norb,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:22px;padding:18px 18px 40px;text-align:center}
+a{color:inherit;text-underline-offset:3px}
+nav{width:100%;display:flex;justify-content:space-between}nav a{padding:10px 0}
+h1{font-weight:900;font-size:clamp(38px,7vw,76px);line-height:.95;letter-spacing:-.035em;margin-top:auto}
+canvas{width:min(100%,680px,92vh);height:auto;border-radius:22px;display:block}
+label{display:grid;gap:8px;width:min(100%,680px);text-align:left}
+input{font:900 26px/1.1 Norb;letter-spacing:-.02em;width:100%;padding:16px 18px;border:4px solid #141414;border-radius:18px;background:#fff;color:#141414}
+input::placeholder{color:#6d6d6d}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:auto}
+.btn{font:900 22px/1 Norb;letter-spacing:-.035em;color:#141414;background:#fff;border:4px solid #141414;border-radius:18px;padding:18px 26px;cursor:pointer;text-decoration:none}
+.btn.dark{background:#141414;color:#fff}
+:focus-visible{outline:4px solid #141414;outline-offset:4px}
+</style>
+</head>
+<body>
+<nav><a href="./">play do nothing</a><a href="https://x.com/norbisarock" target="_blank" rel="noopener">@norbisarock</a></nav>
+<h1>get your pebble card.</h1>
+<label>your name<input id="name" maxlength="22" placeholder="you" autocomplete="off" spellcheck="false"></label>
+<canvas id="card" width="1200" height="675" role="img" aria-label="official pebble card"></canvas>
+<div class="row"><a class="btn dark" id="post" target="_blank" rel="noopener">post on X</a><button class="btn" id="save">save card</button></div>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),pic=new Image();pic.src='rock.webp';
+const qs=[['busy','no'],['weight','unknown'],['mood','rock'],['speed','0 km/h'],['plans','none'],['regrets','none'],['skills','sitting']];
+const pick=n=>qs[[...n.toLowerCase()].reduce((a,c)=>(a*31+c.codePointAt(0))>>>0,7)%qs.length];
+function draw(){
+  const n=$('name').value.trim()||'you',c=$('card'),x=c.getContext('2d'),I='#141414';
+  const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r)};
+  const T=(t,a,b,z,w=900,f=I,m)=>{do{x.font=`${w} ${z}px Norb,system-ui`;z-=2}while(m&&x.measureText(t).width>m&&z>14);x.fillStyle=f;x.fillText(t,a,b)};
+  x.letterSpacing='-1.500px';x.fillStyle='#82DDA6';x.fillRect(0,0,1200,675);
+  x.fillStyle='#fff';rr(34,34,1132,607,48);x.fill();x.lineWidth=12;x.strokeStyle=I;rr(46,46,1108,583,40);x.stroke();
+  x.save();rr(52,52,1096,571,34);x.clip();x.fillStyle='#F6C734';x.fillRect(52,52,1096,122);x.fillStyle=I;x.fillRect(52,174,1096,10);x.restore();
+  x.textAlign='center';T('OFFICIAL PEBBLE',600,142,80);x.textAlign='left';
+  if(pic.complete&&pic.naturalWidth)x.drawImage(pic,84,236,418,418*404/514);
+  const e=pick(n);
+  [['name',n],['duties','none'],['benefits','none'],[e[0],e[1]],['expires','never']].forEach((r,i)=>{const y=268+i*77;T(r[0],548,y,36,700,'#6d6d6d');T(r[1],742,y+3,54,900,I,372)});
+  c.setAttribute('aria-label','official pebble card for '+n);
+  $('post').href='https://x.com/intent/tweet?text='+encodeURIComponent(`it's official. i'm a pebble.\n\nduties: none\nbenefits: none\n${e[0]}: ${e[1]}\n\n@norbisarock get yours:`)+'&url='+encodeURIComponent('https://shdbweb.github.io/norb/pebble.html');
+}
+$('name').oninput=draw;draw();
+Promise.all([document.fonts.load('900 40px Norb'),document.fonts.load('700 40px Norb'),pic.decode()]).finally(draw);
+$('save').onclick=()=>$('card').toBlob(async b=>{
+  const f=new File([b],'official-pebble.png',{type:'image/png'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)});
+})();
+</script>
+</body>
+</html>
