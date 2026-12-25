@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>He Only Plays Rock</title>
+<meta name="description" content="Rock paper scissors against a rock. He only plays rock. You will still lose.">
+<meta name="theme-color" content="#F6C734">
+<link rel="canonical" href="https://shdbweb.github.io/norb/rps.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shdbweb.github.io/norb/rps.html">
+<meta property="og:title" content="He Only Plays Rock">
+<meta property="og:description" content="Rock paper scissors against a rock. You will still lose.">
+<meta property="og:image" content="https://shdbweb.github.io/norb/og-rps.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Norb, a rock with tired eyes, next to the words: he only plays rock.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@norbisarock">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="rock.webp" as="image">
+<link rel="preload" href="inter-black.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Norb;font-weight:900;src:url(inter-black.woff2) format("woff2");font-display:block}
+@font-face{font-family:Norb;font-weight:700;src:url(inter-bold.woff2) format("woff2");font-display:swap}
+:root{--y:#F6C734;--ink:#141414;--mint:#82DDA6;--coral:#F4705F;--sky:#79C3F2;--bg:var(--y);--shade:rgba(92,68,0,.42)}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font:700 17px/1.4 Norb,system-ui,sans-serif;color:var(--ink);background:var(--bg);transition:background-color .25s;
+ overflow:hidden;-webkit-tap-highlight-color:transparent}
+body.lost{--bg:var(--mint);--shade:rgba(10,80,45,.35);overflow:auto}
+body.play{user-select:none;-webkit-user-select:none;touch-action:none}
+body.play.mouse,body.play.mouse *{cursor:none!important}
+h1,.big,.btn,.clock{font-weight:900;letter-spacing:-.035em}
+.stage{min-height:100%;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;
+ padding:max(18px,env(safe-area-inset-top)) 18px max(22px,env(safe-area-inset-bottom));gap:12px;text-align:center}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.top a{margin-left:auto;color:inherit;text-underline-offset:3px;padding:10px 0}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,26px);width:100%}
+h1{font-size:clamp(54px,min(13vw,16vh),148px);line-height:.92}
+.sub{font-size:clamp(18px,2.4vw,24px);max-width:24em;margin-inline:auto;text-wrap:balance}
+.clock{font-size:clamp(76px,min(20vw,24vh),220px);line-height:.95;font-feature-settings:"tnum"}
+.say{min-height:2.8em;display:flex;align-items:center;font-size:clamp(18px,2.4vw,24px);max-width:22em;text-wrap:balance}
+.rock{position:relative;width:min(78vw,46vh,480px)}
+.rock svg{display:block;width:100%;position:relative}
+.rock:before{content:"";position:absolute;left:-4%;right:-10%;bottom:-3%;height:22%;border-radius:50%;
+ background:radial-gradient(closest-side,var(--shade),transparent)}
+.foot{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.btn{font-family:inherit;font-size:22px;line-height:1;color:var(--ink);background:#fff;border:4px solid var(--ink);border-radius:18px;
+ padding:18px 26px;cursor:pointer;text-decoration:none;display:inline-block;transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(2px)}
+.btn.dark{background:var(--ink);color:#fff}
+:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
+.end{display:flex;flex-direction:column;align-items:center;gap:20px;width:100%;margin:auto}
+.end h2{font-weight:900;letter-spacing:-.03em;font-size:clamp(30px,5vw,48px);line-height:1.02;max-width:16em;text-wrap:balance}
+.end canvas{width:min(100%,680px,92vh);height:auto;border-radius:22px;display:block}
+.end a:not(.btn){color:inherit;text-underline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+
+.rock{width:min(50vw,27vh,300px)}
+body:not(.play):not(.lost) .rock{width:min(70vw,38vh,420px)}
+h1{font-size:clamp(44px,min(10.5vw,13vh),120px)}
+#game{width:min(100%,680px);display:grid;gap:14px}
+.hud{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;font-size:26px;letter-spacing:-.03em}
+.bar{height:16px;border:4px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--coral);transform-origin:left}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid.two{grid-template-columns:repeat(2,1fr)}
+.w{font:900 clamp(20px,5.4vw,34px)/1 Norb;letter-spacing:-.035em;padding:clamp(16px,3.2vh,28px) 4px;background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:16px;cursor:pointer;touch-action:manipulation}
+.w.right{background:var(--mint)}.w.wrong{background:var(--coral)}
+@media (max-height:520px){.rock{width:20vh}.w{padding:8px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="top"><span id="best"></span><a href="https://x.com/norbisarock" target="_blank" rel="noopener">@norbisarock</a></div>
+  <div class="mid">
+    <div id="intro"><h1>he only plays rock.</h1><p class="sub" id="dare" style="margin:14px auto 0">tap paper to beat him. you'll still lose.</p></div>
+    <div class="rock" id="rock"><svg viewBox="0 0 514 404" role="img" aria-label="Norb, a rock with tired eyes">
+        <defs>
+          <clipPath id="cl"><path id="pl" d="M170 114C181.2 113.6 193.1 116.1 202.5 121C211.9 125.9 220.8 133.9 226.2 143.5C231.7 153.1 235.2 166.4 235 178.5C234.8 190.6 232.1 204.8 225 216C217.9 227.2 204.2 241 192.5 246C180.8 251 165 248.5 155 246C145 243.5 140 238.5 132.5 231C125 223.5 114.7 210.6 110 201C105.3 191.4 104.3 182.2 104.5 173.5C104.7 164.8 106.2 156.8 111.2 148.5C116.3 140.2 125.2 129.2 135 123.5C144.8 117.8 158.8 114.4 170 114Z"/></clipPath>
+          <clipPath id="cr"><path id="pr" d="M335 123C344.2 122.4 355.8 123.8 365 128.5C374.2 133.2 384.2 142.7 390 151C395.8 159.3 400 167.2 400 178.5C400 189.8 396.2 208.5 390 218.5C383.8 228.5 372.3 233.4 362.5 238.5C352.7 243.6 340.4 248.2 331.2 249C322.1 249.8 315.2 248.6 307.5 243.5C299.8 238.4 290.3 228.9 285 218.5C279.7 208.1 275.7 192.2 275.5 181C275.3 169.8 278 159.1 283.8 151C289.5 142.9 301.5 136.9 310 132.2C318.5 127.6 325.8 123.6 335 123Z"/></clipPath>
+        </defs>
+        <image href="rock.webp" width="514" height="404"/>
+        <g clip-path="url(#cl)"><rect x="100" y="110" width="140" height="142" fill="#F6F1E6"/><circle class="pu" cx="173" cy="194" r="25.5" fill="#1d1e21"/>
+          <g class="lid"><path d="M100 10H240V174.5C215 175 185 169 155 170.500S115 169 100 170Z" fill="#8B8986"/><path d="M100 170C115 169 125 172 155 171S215 175.500 240 174.500" fill="none" stroke="#242527" stroke-width="7"/></g></g>
+        <g clip-path="url(#cr)"><rect x="270" y="118" width="135" height="136" fill="#F1ECE1"/><circle class="pu" cx="336" cy="198" r="25.500" fill="#1d1e21"/>
+          <g class="lid"><path d="M270 10H405V174C380 173 365 177 345 177S290 179 270 180Z" fill="#83817C"/><path d="M270 180C290 178 325 177 345 177S380 173 405 175" fill="none" stroke="#242527" stroke-width="7"/></g></g>
+        <g fill="none" stroke="#242527" stroke-width="7"><use href="#pl"/><use href="#pr"/></g>
+      </svg></div>
+    <div id="game" hidden>
+      <div class="hud"><span id="streak">0</span><span id="says">norb plays: rock</span></div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <section class="end" id="end" hidden aria-live="polite">
+      <h2 id="verdict"></h2>
+      <canvas id="card" width="1200" height="675" role="img"></canvas>
+      <div class="row"><a class="btn dark" id="post" target="_blank" rel="noopener">post on X</a><button class="btn" id="save">save card</button><button class="btn" id="again">try again</button></div>
+      <p>other ways to lose: <a href="./">do nothing</a> or <a href="pebble.html">become a pebble</a></p>
+    </section>
+  </div>
+  <div class="foot" id="foot"><button class="btn" id="go">play the rock</button></div>
+</main>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),show=(i,v)=>$(i).toggleAttribute('hidden',!v),now=()=>performance.now();
+const near=['pepper','piper','papier','pauper','taper','vapor','paler','pacer','pager','caper','papaya','proper'],base=['rock','scissors'];
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const size=r=>r<4?3:r<8?4:r<13?6:r<19?9:12, time=r=>r<4?2.6-r*.2:r<8?2.2:r<13?2.3-(r-8)*.08:r<19?2.5-(r-13)*.09:Math.max(1.25,2.7-(r-19)*.07);
+let state='idle',streak=0,t0=0,lim=0,best=0,lock=false;
+try{best=+localStorage.getItem('norb-rps')||0}catch(e){}
+const q=parseInt(new URLSearchParams(location.search).get('s'),10),dare=q>0&&q<10000?q:0;
+if(dare)$('dare').textContent=`someone lasted ${dare} rounds against a rock. can you?`;
+const paintBest=()=>{$('best').textContent=best?'your best: '+best:''};paintBest();
+const pus=[...document.querySelectorAll('.pu')],lids=[...document.querySelectorAll('.lid')];
+let look=null,ex=0,ey=0;
+addEventListener('pointermove',e=>{look=[e.clientX,e.clientY]});
+(function eyes(){let x=0,y=0;if(look&&!$('rock').hidden){const r=$('rock').getBoundingClientRect(),dx=look[0]-r.left-r.width/2,dy=look[1]-r.top-r.height/2,d=Math.hypot(dx,dy)||1,k=Math.min(1,d/220);x=dx/d*26*k;y=dy/d*16*k}ex+=(x-ex)*.08;ey+=(y-ey)*.08;pus.forEach(p=>p.setAttribute('transform',`translate(${ex.toFixed(2)} ${ey.toFixed(2)})`));requestAnimationFrame(eyes)})();
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)(function b(){setTimeout(()=>{const a=now();(function f(){const p=(now()-a)/520,y=p>=1?0:Math.sin(p*Math.PI)*82;lids.forEach(l=>l.setAttribute('transform',`translate(0 ${y})`));if(p<1)requestAnimationFrame(f)})();b()},4000+Math.random()*5000)})();
+const talk=['norb plays: rock','norb plays: rock (again)','norb is thinking. rock.','norb changed it up. rock.','shocking. rock.','norb might play scissors. no. rock.'];
+function start(){state='play';streak=0;document.body.className='play';show('intro',false);show('foot',false);show('end',false);show('rock',true);show('game',true);show('best',false);scrollTo(0,0);round()}
+function round(){
+  const n=size(streak),words=['paper'];
+  const pool=streak<4?[...base]:[...base,...shuf([...near]).slice(0,n)];
+  if(streak>=8)shuf(pool);
+  for(const w of pool)if(words.length<n&&w!=='paper')words.push(w);
+  shuf(words);
+  const g=$('grid');g.className='grid'+(n===4?' two':'');g.textContent='';
+  for(const w of words){const b=document.createElement('button');b.className='w';b.textContent=w;b.onclick=()=>pick(b,w);g.append(b)}
+  $('streak').textContent=streak;$('says').textContent=talk[streak<2?streak:Math.random()*talk.length|0];
+  lim=time(streak)*1000;t0=now();lock=false;requestAnimationFrame(tick);
+}
+function tick(){if(state!=='play'||lock)return;const p=1-(now()-t0)/lim;$('bar').style.transform=`scaleX(${Math.max(0,p)})`;if(p<=0)return over('nothing in time',null);requestAnimationFrame(tick)}
+function pick(b,w){if(lock||state!=='play')return;if(w==='paper'){lock=true;b.classList.add('right');streak++;$('streak').textContent=streak;setTimeout(round,160)}else over(w,b)}
+function over(w,b){
+  if(lock)return;lock=true;if(b)b.classList.add('wrong');const g=[...$('grid').children].find(x=>x.textContent==='paper');if(g)g.classList.add('right');
+  setTimeout(()=>{state='lost';if(streak>best){best=streak;try{localStorage.setItem('norb-rps',best)}catch(e){}}paintBest();
+    document.body.className='lost';show('game',false);show('rock',false);show('best',true);show('end',true);
+    $('verdict').textContent=w==='rock'?'you played rock. against a rock.':w==='scissors'?'scissors. against a rock. bold.':w==='nothing in time'?'he waited. you ran out of time.':`you played ${w}. that's not a thing.`;
+    card(w);
+    $('post').href='https://x.com/intent/tweet?text='+encodeURIComponent(`i lost at rock paper scissors to a rock.\nhe only plays rock.\n\nrounds: ${streak}\ni played: ${w}\n\n@norbisarock is waiting for you:`)+'&url='+encodeURIComponent('https://shdbweb.github.io/norb/rps.html'+(streak?'?s='+streak:''));
+  },900);
+}
+const pic=new Image();pic.src='rock.webp';
+async function card(w){
+  const c=$('card'),x=c.getContext('2d'),I='#141414';c.setAttribute('aria-label',`score card: lasted ${streak} rounds, last move ${w}`);
+  try{await Promise.all([document.fonts.load('900 40px Norb'),document.fonts.load('700 40px Norb'),pic.decode()])}catch(e){}
+  const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r)},T=(t,a,b,z,w=900,f=I,m)=>{do{x.font=`${w} ${z}px Norb,system-ui`;z-=2}while(m&&x.measureText(t).width>m&&z>14);x.fillStyle=f;x.fillText(t,a,b)};
+  x.letterSpacing='-1.500px';x.fillStyle='#F6C734';x.fillRect(0,0,1200,675);x.fillStyle='#fff';rr(34,34,1132,607,48);x.fill();x.lineWidth=12;x.strokeStyle=I;rr(46,46,1108,583,40);x.stroke();
+  x.save();rr(52,52,1096,571,34);x.clip();x.fillStyle='#79C3F2';x.fillRect(52,52,1096,104);x.fillStyle=I;x.fillRect(52,156,1096,10);x.restore();
+  T('i lost to a rock that only plays rock',88,126,58,900,I,1020);
+  T(String(streak),84,372,190);x.font='900 190px Norb';const n=x.measureText(String(streak)).width;T(streak===1?'round':'rounds',84+n+24,372,64);
+  T('my last move',90,462,34,700,'#6d6d6d');T(w,330,464,46,900,I,350);T('his last move',90,526,34,700,'#6d6d6d');T('rock',330,528,46);T('his next move',90,590,34,700,'#6d6d6d');T('rock',330,592,46);
+  x.drawImage(pic,690,222,418,418*404/514);x.textAlign='right';T('@norbisarock',1108,594,34);x.textAlign='left';
+}
+$('save').onclick=()=>$('card').toBlob(async b=>{const f=new File([b],'lost-to-a-rock.png',{type:'image/png'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)});
+$('go').onclick=start;$('again').onclick=start;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'&&!lock)over('nothing in time',null)});
+})();
+</script>
+</body>
+</html>
