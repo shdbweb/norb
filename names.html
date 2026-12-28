@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>100 names on one rock</title>
+<meta name="description" content="The first 100 followers who reply get carved in.">
+<meta property="og:image" content="https://shdbweb.github.io/norb/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<style>
+@font-face{font-family:N;font-weight:900;src:url(inter-black.woff2)}
+@font-face{font-family:N;font-weight:700;src:url(inter-bold.woff2)}
+*{box-sizing:border-box;margin:0}
+body{background:#F6C734;color:#141414;font:700 18px/1.4 N,sans-serif;padding:18px 18px 56px}
+a{color:inherit}
+nav,main{max-width:1080px;margin:auto}
+nav{display:flex;justify-content:space-between;padding:10px 0}
+h1{font:900 clamp(42px,8vw,92px)/.93 N;letter-spacing:-.035em;margin:34px 0 18px}
+p{font-size:22px;max-width:34ch}
+.b{display:inline-block;margin:24px 0 0;background:#141414;color:#fff;font:900 22px/1 N;letter-spacing:-.03em;padding:18px 26px;border-radius:18px;text-decoration:none}
+.k{display:block;width:min(42%,300px);margin:-40px 5% -26px auto;position:relative}
+ol{list-style:none;padding:44px 26px 34px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px 16px;border-radius:46px 60px 40px 54px;background-color:#96938d;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .1 1.1 0 0 0 -.38'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23f)'/%3E%3C/svg%3E");box-shadow:inset 0 10px 18px #ffffff55,inset 0 -18px 30px #0005,0 18px 0 -8px #0002}
+li{font:900 19px/40px N;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#2b2926;text-shadow:0 1px 0 #ffffff80}
+li.e{color:#4d4a45}
+@media(max-width:760px){ol{grid-template-columns:repeat(2,1fr);padding:40px 20px 28px}p{font-size:19px}li{font-size:15px}}
+:focus-visible{outline:4px solid #141414;outline-offset:4px}
+</style></head><body>
+<nav><a href="./">do nothing</a><a href="https://x.com/norbisarock">@norbisarock</a></nav>
+<main><h1>100 names<br>on one rock.</h1>
+<p>the first 100 followers who reply "carve me" get carved in. <span id="n"></span></p>
+<a class="b" href="https://x.com/norbisarock">get carved</a>
+<img class="k" src="rock.webp" alt="Norb, a rock">
+<ol id="o"></ol></main>
+<script>
+// one @ per line, in order
+const names=[
+];
+n.textContent=names.length+' of 100 taken.';
+for(let i=0;i<100;i++){const l=document.createElement('li');l.textContent=names[i]||i+1;if(!names[i])l.className='e';o.append(l)}
+</script></body></html>
