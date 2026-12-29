@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Norbify: rock eyes on your profile picture</title>
+<meta name="description" content="Put Norb's tired eyes on any photo. Free. Takes ten seconds.">
+<meta name="theme-color" content="#F6C734">
+<link rel="canonical" href="https://shdbweb.github.io/norb/norbify.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shdbweb.github.io/norb/norbify.html">
+<meta property="og:title" content="Norbify your profile picture">
+<meta property="og:description" content="Put a rock's tired eyes on any photo. Ten seconds.">
+<meta property="og:image" content="https://shdbweb.github.io/norb/og-norbify.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A dog, a frog and a person, all with the same tired rock eyes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@norbisarock">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="inter-black.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Norb;font-weight:900;src:url(inter-black.woff2) format("woff2");font-display:block}
+@font-face{font-family:Norb;font-weight:700;src:url(inter-bold.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{min-height:100vh;min-height:100dvh;background:#F6C734;color:#141414;font:700 18px/1.4 Norb,system-ui,sans-serif;padding:18px 18px 40px}
+a{color:inherit;text-underline-offset:3px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px}nav a{padding:10px 0;margin-right:14px}nav a:last-child{margin-right:0}
+main{max-width:1000px;margin:clamp(14px,4vh,44px) auto 0;display:grid;gap:24px 48px;grid-template-columns:minmax(0,460px) minmax(0,1fr);align-items:center}
+h1{font-weight:900;font-size:clamp(42px,6.4vw,84px);line-height:.93;letter-spacing:-.035em}
+.pad{position:relative}
+canvas{width:100%;height:auto;aspect-ratio:1;border-radius:28px;border:6px solid #141414;display:block;touch-action:none;cursor:grab;background:#fff}
+canvas:active{cursor:grabbing}
+.pad.over canvas{outline:6px dashed #141414;outline-offset:6px}
+.side{display:grid;gap:20px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.btn{font:900 22px/1 Norb;letter-spacing:-.035em;color:#141414;background:#fff;border:4px solid #141414;border-radius:18px;padding:18px 24px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.dark{background:#141414;color:#fff}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+input[type=file]:focus-visible+.btn{outline:4px solid #141414;outline-offset:4px}
+.sl{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;max-width:380px}
+input[type=range]{width:100%;accent-color:#141414;height:32px}
+.sm{font-size:16px;max-width:38ch}
+:focus-visible{outline:4px solid #141414;outline-offset:4px}
+@media(max-width:480px){nav a.o{display:none}}
+@media(max-width:780px){main{grid-template-columns:minmax(0,1fr);max-width:460px;gap:18px}h1{font-size:clamp(40px,12vw,60px)}.t{order:-1}.side{display:contents}.btn{padding:17px 20px;font-size:20px}}
+</style>
+</head>
+<body>
+<nav><span><a href="./">do nothing</a><a class="o" href="rps.html">play the rock</a></span><a href="https://x.com/norbisarock" target="_blank" rel="noopener">@norbisarock</a></nav>
+<main>
+<div class="pad" id="pad"><canvas id="c" width="1000" height="1000" tabindex="0" role="img" aria-label="Your picture with Norb's eyes. Arrow keys move the eyes, plus and minus resize them."></canvas></div>
+<div class="side">
+<h1 class="t">norbify your picture.</h1>
+<div class="row"><span><input type="file" id="f" accept="image/*"><label class="btn dark" for="f" id="pick">choose a photo</label></span><button class="btn" id="save" hidden>save it</button><a class="btn" id="post" target="_blank" rel="noopener" hidden>post on X</a></div>
+<div class="ctl" id="ctl" hidden><label class="sl">size<input type="range" id="s" min="12" max="110" value="46"></label><label class="sl">tilt<input type="range" id="r" min="-45" max="45" value="0"></label></div>
+<p class="sm" id="hint">drag the eyes onto the face. your photo stays on your device.</p>
+</div>
+</main>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),C=$('c'),x=C.getContext('2d'),W=1000;
+const L=new Path2D('M170 114C181.2 113.6 193.1 116.1 202.5 121C211.9 125.9 220.8 133.9 226.2 143.5C231.7 153.1 235.2 166.4 235 178.5C234.8 190.6 232.1 204.8 225 216C217.9 227.2 204.2 241 192.5 246C180.8 251 165 248.5 155 246C145 243.5 140 238.5 132.5 231C125 223.5 114.7 210.6 110 201C105.3 191.4 104.3 182.2 104.5 173.5C104.7 164.8 106.2 156.8 111.2 148.5C116.3 140.2 125.2 129.2 135 123.5C144.8 117.8 158.8 114.4 170 114Z'),R=new Path2D('M335 123C344.2 122.4 355.8 123.8 365 128.5C374.2 133.2 384.2 142.7 390 151C395.8 159.3 400 167.2 400 178.5C400 189.8 396.2 208.5 390 218.5C383.8 228.5 372.3 233.4 362.5 238.5C352.7 243.6 340.4 248.2 331.2 249C322.1 249.8 315.2 248.6 307.5 243.5C299.8 238.4 290.3 228.9 285 218.5C279.7 208.1 275.7 192.2 275.5 181C275.3 169.8 278 159.1 283.8 151C289.5 142.9 301.5 136.9 310 132.2C318.5 127.6 325.8 123.6 335 123Z');
+const LL=new Path2D('M100 10H240V174.5C215 175 185 169 155 170.5S115 169 100 170Z'),RL=new Path2D('M270 10H405V174C380 173 365 177 345 177S290 179 270 180Z');
+const Ll=new Path2D('M100 170C115 169 125 172 155 171S215 175.5 240 174.5'),Rl=new Path2D('M270 180C290 178 325 177 345 177S380 173 405 175');
+let im=null,e={x:500,y:470,s:46,r:0};
+function eye(p,lid,ln,px,py,w,l){x.save();x.clip(p);x.fillStyle=w;x.fillRect(90,100,330,170);x.fillStyle='#1d1e21';x.beginPath();x.arc(px,py,25.5,0,7);x.fill();x.fillStyle=l;x.fill(lid);x.lineWidth=7;x.strokeStyle='#242527';x.stroke(ln);x.restore();x.lineWidth=8;x.strokeStyle='#242527';x.stroke(p)}
+function draw(){
+  x.setTransform(1,0,0,1,0,0);
+  if(im){const k=Math.max(W/im.width,W/im.height),w=im.width*k,h=im.height*k;x.fillStyle='#fff';x.fillRect(0,0,W,W);x.imageSmoothingQuality='high';x.drawImage(im,(W-w)/2,(W-h)/2,w,h)}
+  else{x.fillStyle='#79C3F2';x.fillRect(0,0,W,W);x.strokeStyle='#141414';x.lineWidth=16;x.lineJoin=x.lineCap='round';x.fillStyle='#F7A78F';x.beginPath();x.moveTo(110,1010);x.quadraticCurveTo(140,800,500,800);x.quadraticCurveTo(860,800,890,1010);x.fill();x.stroke();x.fillStyle='#F2C6A0';x.beginPath();x.ellipse(500,490,265,320,0,0,7);x.fill();x.stroke();x.fillStyle='#3A211C';x.beginPath();x.moveTo(232,430);x.bezierCurveTo(190,110,420,90,540,110);x.bezierCurveTo(760,110,800,250,768,430);x.bezierCurveTo(700,300,560,330,470,290);x.bezierCurveTo(400,350,290,310,232,430);x.fill();x.stroke();x.beginPath();x.moveTo(430,690);x.lineTo(570,690);x.stroke()}
+  const k=e.s/100*W/300;x.translate(e.x,e.y);x.rotate(e.r*Math.PI/180);x.scale(k,k);x.translate(-252,-181);
+  eye(L,LL,Ll,173,194,'#F6F1E6','#8B8986');eye(R,RL,Rl,336,198,'#F1ECE1','#83817C');x.setTransform(1,0,0,1,0,0)}
+async function load(f){if(!f||!/^image\//.test(f.type))return;let b;try{b=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(_){b=new Image();b.src=URL.createObjectURL(f);try{await b.decode()}catch(_){$('hint').textContent="that file didn't open. try a jpg or png.";return}}
+  im=b;e={x:500,y:430,s:46,r:0};$('s').value=46;$('r').value=0;$('pick').textContent='another photo';$('pick').classList.remove('dark');$('save').classList.add('dark');for(const i of['save','post','ctl'])$(i).hidden=false;$('hint').textContent='drag the eyes onto the face. your photo stays on your device.';draw()}
+$('f').onchange=v=>{load(v.target.files[0]);v.target.value=''};
+$('s').oninput=v=>{e.s=+v.target.value;draw()};$('r').oninput=v=>{e.r=+v.target.value;draw()};
+const pt=new Map();let g=null;const pos=v=>{const b=C.getBoundingClientRect();return[(v.clientX-b.left)/b.width*W,(v.clientY-b.top)/b.height*W]};
+const two=()=>{const[a,b]=[...pt.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1]),a:Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI}};
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),sync=()=>{$('s').value=e.s;$('r').value=e.r;draw()};
+C.onpointerdown=v=>{C.setPointerCapture(v.pointerId);pt.set(v.pointerId,pos(v));if(pt.size==2)g={...two(),s:e.s,r:e.r}};
+C.onpointermove=v=>{if(!pt.has(v.pointerId))return;const p=pos(v),o=pt.get(v.pointerId);pt.set(v.pointerId,p);const n=pt.size;e.x=cl(e.x+(p[0]-o[0])/n,0,W);e.y=cl(e.y+(p[1]-o[1])/n,0,W);if(n==2&&g){const t=two();e.s=cl(g.s*t.d/g.d,12,110);e.r=cl(g.r+t.a-g.a,-45,45)}sync()};
+C.onpointerup=C.onpointercancel=v=>{pt.delete(v.pointerId);g=null};
+C.addEventListener('wheel',v=>{v.preventDefault();e.s=cl(e.s-Math.sign(v.deltaY)*2,12,110);sync()},{passive:false});
+C.onkeydown=v=>{const m={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[v.key];if(m){e.x=cl(e.x+m[0],0,W);e.y=cl(e.y+m[1],0,W)}else if(v.key=='+'||v.key=='=')e.s=cl(e.s+2,12,110);else if(v.key=='-')e.s=cl(e.s-2,12,110);else return;v.preventDefault();sync()};
+const P=$('pad');addEventListener('dragover',v=>{v.preventDefault();P.classList.add('over')});addEventListener('dragleave',()=>P.classList.remove('over'));addEventListener('drop',v=>{v.preventDefault();P.classList.remove('over');load(v.dataTransfer.files[0])});
+addEventListener('paste',v=>load([...v.clipboardData.files][0]));
+$('save').onclick=()=>C.toBlob(async b=>{const f=new File([b],'norbified.png',{type:'image/png'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(_){}return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)});
+$('post').href='https://x.com/intent/tweet?text='+encodeURIComponent("i got norbified. i feel nothing now.\n\n@norbisarock do yours:")+'&url='+encodeURIComponent('https://shdbweb.github.io/norb/norbify.html');
+$('post').addEventListener('click',()=>{$('hint').textContent='save the picture first, then attach it to your post.'});
+draw();
+})();
+</script>
+</body>
+</html>
